@@ -100,6 +100,15 @@ the past while implying the present.
   <br>
 </p>
 
+A real run, all nine stages green:
+
+<p align="center">
+  <br>
+  <img src="docs/screenshots/github-actions-pipeline.png" alt="GitHub Actions run showing all nine CI stages passing: lint, formatting, types, unit tests, integration tests, docker build, vulnerability scan and deploy to an ephemeral kind cluster" width="820">
+  <br>
+  <br>
+</p>
+
 Nine stages. The five gates run in parallel and all of them block the build.
 Images are tagged `sha-<commit>` and never `latest`, and the pipeline deploys what
 it just built to a throwaway kind cluster so the image is proven before anyone
