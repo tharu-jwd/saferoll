@@ -1,0 +1,33 @@
+# A second Service, for host access only.
+#
+# service.yaml stays ClusterIP: that's what in-cluster traffic uses and what
+# a managed cluster would put an Ingress or LoadBalancer in front of. This
+# one exists so the demo scripts and the dashboard have a stable URL on the
+# host (http://127.0.0.1:30080) without a backgrounded `kubectl port-forward`
+# process to babysit - k8s/kind-config.yaml maps this node port through to
+# the same host port.
+#
+# Kept as a separate object rather than flipping service.yaml to
+# type: NodePort, so the Service the application actually depends on keeps
+# the shape it would have in a real cluster. Deleting this file would cost
+# the demo its convenience and nothing else.
+#
+# Note this bypasses the ClusterIP Service, so it is not a substitute for
+# deploy.sh's port-forward during smoke testing: that deliberately goes
+# through the Service the application uses.
+apiVersion: v1
+kind: Service
+metadata:
+  name: demo-service-nodeport
+  namespace: saferoll
+  labels:
+    app: demo-service
+spec:
+  type: NodePort
+  selector:
+    app: demo-service
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      nodePort: 30080

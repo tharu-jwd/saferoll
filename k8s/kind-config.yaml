@@ -1,0 +1,21 @@
+# Single-node kind cluster for local dev and demos. NodePorts are mapped to
+# fixed host ports so the demo scripts and dashboard don't need port-forward
+# processes running in the background.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: saferoll
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30080 # demo-service
+        hostPort: 30080
+        protocol: TCP
+      - containerPort: 30081 # dashboard
+        hostPort: 30081
+        protocol: TCP
+      - containerPort: 30090 # prometheus
+        hostPort: 30090
+        protocol: TCP
+      - containerPort: 30030 # grafana
+        hostPort: 30030
+        protocol: TCP

@@ -1,0 +1,15 @@
+# Guards against voluntary disruption (node drains, cluster upgrades) on top
+# of what the Deployment's rollingUpdate strategy already guarantees during
+# deploys. At 3 replicas, minAvailable: 2 tolerates one pod being evicted at
+# a time without dropping below 2/3 capacity. See
+# docs/adr/0001-rolling-deployment-over-blue-green.md.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: demo-service
+  namespace: saferoll
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: demo-service
