@@ -5,7 +5,7 @@ description = "Deliberately small demo API used to exercise SafeRoll's deploymen
 requires-python = ">=3.11"
 dependencies = [
   "fastapi>=0.141.1,<0.142",
-  "uvicorn[standard]>=0.32,<0.33",
+  "uvicorn[standard]>=0.52.1,<0.53",
   "pydantic-settings>=2.6,<3",
   "prometheus-client>=0.21,<0.22",
 ]
