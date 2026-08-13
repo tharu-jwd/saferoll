@@ -73,6 +73,7 @@ error panel is the smoke test's own 20% threshold.
   <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/architecture-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/architecture-light.png">
     <img src="docs/diagrams/architecture-light.png" alt="Architecture: git push through CI to GHCR, deploy.sh applying overlays to Kubernetes, SQLite history feeding the dashboard, Prometheus feeding Grafana" width="620">
   </picture>
   <br>
@@ -94,6 +95,7 @@ the past while implying the present.
   <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/ci-pipeline-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/ci-pipeline-light.png">
     <img src="docs/diagrams/ci-pipeline-light.png" alt="CI pipeline: five parallel quality gates, then build, scan, deploy and rollout validation" width="700">
   </picture>
   <br>
@@ -122,6 +124,7 @@ Inside the cluster, a rollout looks like this:
   <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/rolling-deployment-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/rolling-deployment-light.png">
     <img src="docs/diagrams/rolling-deployment-light.png" alt="Sequence diagram of a rolling update: surge one pod, wait for readiness, add to endpoints, retire an old pod, repeat, then smoke test" width="680">
   </picture>
   <br>
@@ -147,6 +150,7 @@ remove it first. Every value in the Deployment was chosen rather than copied:
   <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/readiness-liveness-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/readiness-liveness-light.png">
     <img src="docs/diagrams/readiness-liveness-light.png" alt="Readiness controls traffic and liveness controls restarts, traced through the healthy, broken-readiness and degraded modes" width="820">
   </picture>
   <br>
@@ -173,6 +177,7 @@ the pods.
   <br>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/rollback-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="docs/diagrams/rollback-light.png">
     <img src="docs/diagrams/rollback-light.png" alt="Sequence diagram of a rollback: rollout completes, smoke test fails, rollback initiated, previous version restored and re-verified" width="680">
   </picture>
   <br>
