@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# env / secrets
+.env
+*.local.env
+
+# dashboard local state
+dashboard/data/*.db
+dashboard/data/*.db-journal
+
+# kind / kube
+kubeconfig*.yaml
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+
+# Screenshots the README embeds are committed - they have to be, or the images
+# are broken for anyone browsing the repo on GitHub. Throwaway captures from a
+# demo run go in scratch/ instead of being ignored by extension, so adding a
+# new README screenshot doesn't mean editing this file.
+docs/screenshots/scratch/
+
+# Rendered diagrams are committed too, for the same reason. The .mmd sources
+# live beside them and stay editable.
