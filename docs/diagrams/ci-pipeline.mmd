@@ -1,0 +1,20 @@
+flowchart LR
+  subgraph gates["stages 1 to 5, all in parallel"]
+    lint["<span style='color:%%ACCENT%%'>1. lint</span><br/><br/>ruff"]
+    format["<span style='color:%%ACCENT%%'>2. formatting</span><br/><br/>ruff format --check"]
+    types["<span style='color:%%ACCENT%%'>3. types</span><br/><br/>mypy --strict"]
+    unit["<span style='color:%%ACCENT%%'>4. unit tests</span><br/><br/>pytest tests/unit"]
+    integration["<span style='color:%%ACCENT%%'>5. integration tests</span><br/><br/>pytest tests/integration"]
+  end
+
+  build["<span style='color:%%ACCENT%%'>6. build</span><br/><br/>tag is sha-&lt;commit&gt;,<br/>never latest.<br/>APP_VERSION is baked in<br/>to match the tag"]
+  scan["<span style='color:%%ACCENT%%'>7. scan</span><br/><br/>Trivy. Fails the build on<br/>HIGH or CRITICAL that<br/>has a fix available"]
+  deploy["<span style='color:%%ACCENT%%'>8. deploy</span><br/><br/>throwaway kind cluster,<br/>using the same deploy.sh<br/>the local demo runs"]
+  validate["<span style='color:%%ACCENT%%'>9. rollout validation</span><br/><br/>smoke test the release.<br/>If it fails, roll back<br/>before the job ends"]
+
+  lint --> build
+  format --> build
+  types --> build
+  unit --> build
+  integration --> build
+  build --> scan --> deploy --> validate

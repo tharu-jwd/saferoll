@@ -1,0 +1,31 @@
+flowchart TB
+  push["<span style='color:%%ACCENT%%'>git push</span><br/><br/>the commit SHA becomes<br/>the image tag"]
+  laptop["<span style='color:%%ACCENT%%'>make demo-a / demo-b / demo-c</span><br/><br/>same script, no build stage<br/>in front of it"]
+
+  subgraph ci["GitHub Actions"]
+    gates["<span style='color:%%ACCENT%%'>quality gates</span><br/><br/>lint, formatting, types,<br/>unit tests, integration tests"]
+    image["<span style='color:%%ACCENT%%'>image</span><br/><br/>1. docker build<br/>2. push to GHCR as sha-xxxx<br/>3. scan with Trivy"]
+  end
+
+  script["<span style='color:%%ACCENT%%'>scripts/deploy.sh</span><br/><br/>1. apply the overlay<br/>2. wait for the rollout<br/>3. run the smoke test<br/>4. keep it or roll back"]
+
+  subgraph cluster["Kubernetes"]
+    deployment["<span style='color:%%ACCENT%%'>Deployment</span><br/><br/>3 replicas, RollingUpdate<br/>maxUnavailable 0, maxSurge 1"]
+    service["<span style='color:%%ACCENT%%'>Service</span><br/><br/>routes only to pods<br/>currently passing readiness"]
+    prometheus["<span style='color:%%ACCENT%%'>Prometheus</span><br/><br/>scrapes /metrics from pods<br/>that opt in by annotation"]
+  end
+
+  history[("<span style='color:%%ACCENT%%'>SQLite</span><br/><br/>deployment history")]
+
+  subgraph views["what a person actually looks at"]
+    dashboard["<span style='color:%%ACCENT%%'>SafeRoll dashboard</span><br/><br/>which version is live,<br/>and the timeline of<br/>every deploy"]
+    grafana["<span style='color:%%ACCENT%%'>Grafana</span><br/><br/>request rate, error rate,<br/>latency, pods per version"]
+  end
+
+  push --> gates --> image --> script
+  laptop --> script
+  script --> deployment --> service
+  script -->|"smoke test, through the Service"| service
+  script -->|"record_event.py"| history
+  history --> dashboard
+  deployment -.->|"/metrics"| prometheus --> grafana

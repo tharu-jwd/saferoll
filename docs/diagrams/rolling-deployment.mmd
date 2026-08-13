@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    participant D as deploy.sh
+    participant K as Kubernetes
+    participant P as pods
+    participant S as Service
+
+    D->>K: kubectl apply -k overlay (new image)
+    Note over K: maxSurge 1, maxUnavailable 0.<br/>A rollout may only add capacity,<br/>never remove it first.
+
+    loop once per replica
+        K->>P: start one new pod (4 running, 3 serving)
+        P-->>K: readiness passes
+        K->>S: add the new pod to endpoints
+        K->>P: SIGTERM one old pod
+        Note over P: preStop sleep 5 runs first, so<br/>endpoints stop routing here before<br/>the process starts shutting down.<br/>30s grace for in-flight requests.
+    end
+
+    K-->>D: rollout complete
+    Note over D: Kubernetes is now satisfied.<br/>Nothing has tested the application yet.
+
+    D->>S: smoke_test.py, through the Service
+    S-->>D: ready, version matches the tag, errors under threshold
+    D->>D: record the deployment healthy

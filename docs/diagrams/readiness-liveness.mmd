@@ -1,0 +1,20 @@
+flowchart LR
+  probes["<span style='color:%%ACCENT%%'>two probes, two jobs</span><br/><br/>readiness answers: should this pod<br/>receive traffic right now?<br/><br/>liveness answers: is this process broken<br/>badly enough to be killed?"]
+
+  probes --> mode{"which mode<br/>is deployed?"}
+
+  mode -->|healthy| h["<span style='color:%%ACCENT%%'>healthy</span><br/><br/>readiness: passes<br/>liveness: passes<br/><br/>The pod serves traffic."]
+
+  mode -->|broken-readiness| b["<span style='color:%%ACCENT%%'>broken readiness</span><br/><br/>readiness: never passes<br/>liveness: passes<br/><br/>The process is fine, so nothing<br/>restarts it. It just never joins<br/>the Service."]
+
+  mode -->|degraded| d["<span style='color:%%ACCENT%%'>degraded</span><br/><br/>readiness: passes<br/>liveness: passes<br/><br/>A third of requests return 5xx<br/>and every request is slow."]
+
+  b --> b2["<span style='color:%%ACCENT%%'>the rollout stalls</span><br/><br/>maxUnavailable 0 means the old<br/>pods are never removed, so all<br/>3 keep serving. deploy.sh hits<br/>its timeout and rolls back."]
+
+  d --> d2["<span style='color:%%ACCENT%%'>Kubernetes sees nothing wrong</span><br/><br/>Both probes pass, so the rollout<br/>completes and the bad version<br/>takes all the traffic."]
+
+  d2 --> d3["<span style='color:%%ACCENT%%'>the smoke test catches it</span><br/><br/>Sends real requests and measures<br/>the error rate. This is the gap<br/>probes cannot close."]
+
+  h --> ok["<span style='color:%%ACCENT%%'>kept</span>"]
+  b2 --> back["<span style='color:%%ACCENT%%'>rolled back</span>"]
+  d3 --> back

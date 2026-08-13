@@ -1,0 +1,27 @@
+sequenceDiagram
+    autonumber
+    participant D as deploy.sh
+    participant K as Kubernetes
+    participant S as Service
+    participant H as history
+
+    D->>K: apply the degraded overlay
+    K-->>D: rollout complete
+    Note over K,D: Every pod passed its readiness probe.<br/>Kubernetes considers this a success.
+
+    D->>S: smoke_test.py
+    S-->>D: 4 of 12 requests return 5xx (33%, threshold is 20%)
+    Note over D: This is the failure class readiness<br/>probes cannot see.
+
+    D->>H: smoke_checks_failed
+    D->>H: rollback_initiated
+
+    D->>K: kubectl rollout undo
+    K-->>D: previous ReplicaSet scaled back up
+    D->>D: wait for ready, updated and live pod counts to agree
+
+    D->>S: smoke_test.py again, against the restored version
+    S-->>D: passes
+    Note over D,H: Only now is it recorded as rolled back.<br/>"Rolled back" means verified healthy,<br/>not just that undo returned 0.
+
+    D->>H: previous_version_restored, status rolled_back
