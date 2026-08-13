@@ -1,0 +1,37 @@
+# Prometheus discovers targets through the Kubernetes API, so it needs read
+# access to pods - and nothing else. Not services, not endpoints, not
+# secrets, not nodes. The scrape config in configmap.yaml only uses
+# `role: pod`, so anything wider would be permission this workload never
+# exercises.
+#
+# It has to be a ClusterRole rather than a Role because Prometheus runs in
+# saferoll-monitoring and discovers pods in saferoll. The binding is still
+# scoped by the namespace filter in the scrape config, and the verbs are
+# read-only, so the blast radius of this token is "can list pods".
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: prometheus
+  namespace: saferoll-monitoring
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: saferoll-prometheus
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: saferoll-prometheus
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: saferoll-prometheus
+subjects:
+  - kind: ServiceAccount
+    name: prometheus
+    namespace: saferoll-monitoring

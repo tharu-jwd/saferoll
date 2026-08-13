@@ -1,0 +1,12 @@
+# Monitoring lives in its own namespace, separate from the workload it
+# watches. Two reasons that matter here: the observability stack is applied
+# once and deliberately outlives every deploy and rollback of demo-service
+# (if it went up and down with the app, it couldn't show you the failure
+# that took the app down), and a namespace boundary keeps the app's
+# ResourceQuotas and NetworkPolicies from having to make room for it.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: saferoll-monitoring
+  labels:
+    app.kubernetes.io/part-of: saferoll

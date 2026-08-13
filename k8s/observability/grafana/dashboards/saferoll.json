@@ -1,0 +1,256 @@
+{
+  "uid": "saferoll-demo-service",
+  "title": "SafeRoll — demo-service",
+  "description": "Request rate, error rate, latency and which versions are actually running. Built to be read during a deploy: the version panel is what shows a rollout replacing pods and a rollback putting the old ones back.",
+  "tags": ["saferoll"],
+  "timezone": "utc",
+  "editable": false,
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "time": { "from": "now-15m", "to": "now" },
+  "timepicker": {
+    "refresh_intervals": ["5s", "10s", "30s", "1m", "5m"]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Deployed version",
+      "description": "Pod count per version and mode, right now. More than one entry means a rollout or a rollback is in flight.",
+      "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+      "gridPos": { "h": 7, "w": 6, "x": 0, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "fixed", "fixedColor": "text" },
+          "mappings": []
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": { "calcs": ["lastNotNull"], "fields": "", "values": false },
+        "textMode": "value_and_name",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "wideLayout": true
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+          "expr": "count by (version, mode) (app_info{namespace=\"saferoll\"})",
+          "legendFormat": "{{version}} · {{mode}}",
+          "instant": true,
+          "range": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Pods by version and mode",
+      "description": "One stacked series per version+mode, so the total is the replica count and the shift in composition is the rollout. During a rollback the new band shrinks back to zero and the old one returns to full height. Grouped by mode as well as version on purpose: locally all three overlays deploy the same image tag and differ only by MODE, so grouping on version alone would show one flat band and hide the whole transition. In CI, where each build gets its own commit-SHA tag, the version half of the label carries it.",
+      "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+      "gridPos": { "h": 7, "w": 18, "x": 6, "y": 0 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "color": { "mode": "palette-classic-by-name" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "stepAfter",
+            "lineWidth": 2,
+            "fillOpacity": 35,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 8,
+            "spanNulls": false,
+            "axisBorderShow": false,
+            "axisPlacement": "auto",
+            "stacking": { "mode": "normal", "group": "A" }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+          "expr": "sum by (version, mode) (app_info{namespace=\"saferoll\"})",
+          "legendFormat": "{{version}} · {{mode}}"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Request rate",
+      "description": "sum(rate(http_requests_total[30s])) across all pods. /metrics is excluded at the application level, so this is application traffic only.",
+      "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 7 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "color": { "mode": "fixed", "fixedColor": "#3987e5" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 8,
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "showLegend": false, "displayMode": "list", "placement": "bottom", "calcs": [] },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+          "expr": "sum(rate(http_requests_total{namespace=\"saferoll\"}[30s]))",
+          "legendFormat": "requests/sec"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "5xx error rate",
+      "description": "The signal readiness probes cannot see. In degraded mode pods stay ready and this climbs. The dashed line at 20% is smoke_test.py's --max-error-rate, so anything above it is a release deploy.sh would roll back. The `or vector(0)` matters: http_errors_total has no series until the first 5xx, and without it a perfectly healthy service renders as an empty panel that looks identical to broken monitoring. The axis uses a soft max of 25 rather than a hard 100, because a hard 100 flattened a real 14% spike against the baseline.",
+      "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 7 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "decimals": 1,
+          "color": { "mode": "fixed", "fixedColor": "#d03b3b" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 8,
+            "spanNulls": false,
+            "axisBorderShow": false,
+            "axisSoftMax": 25,
+            "thresholdsStyle": { "mode": "line" }
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "transparent", "value": null },
+              { "color": "#c3c2b7", "value": 20 }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": { "showLegend": false, "displayMode": "list", "placement": "bottom", "calcs": [] },
+        "tooltip": { "mode": "single", "sort": "none" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+          "expr": "100 * (sum(rate(http_errors_total{namespace=\"saferoll\"}[30s])) or vector(0)) / sum(rate(http_requests_total{namespace=\"saferoll\"}[30s]))",
+          "legendFormat": "5xx %"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Request latency",
+      "description": "Quantiles over the http_request_duration_seconds histogram. Three steps of one hue, because p50/p95/p99 are an ordered scale rather than three unrelated things. The ramp runs dark→light as the percentile rises: this dashboard renders on a dark surface, where lighter means more prominent, so the tail latency people actually care about is the line that stands out. Degraded mode injects latency, so all three lift together.",
+      "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+      "gridPos": { "h": 7, "w": 24, "x": 0, "y": 14 },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "color": { "mode": "palette-classic-by-name" },
+          "custom": {
+            "drawStyle": "line",
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "gradientMode": "none",
+            "showPoints": "never",
+            "pointSize": 8,
+            "spanNulls": false,
+            "axisBorderShow": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "p50" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#184f95" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "p95" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#3987e5" } }]
+          },
+          {
+            "matcher": { "id": "byName", "options": "p99" },
+            "properties": [{ "id": "color", "value": { "mode": "fixed", "fixedColor": "#9ec5f4" } }]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": { "mode": "multi", "sort": "desc" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"saferoll\"}[30s])))",
+          "legendFormat": "p50"
+        },
+        {
+          "refId": "B",
+          "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"saferoll\"}[30s])))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "C",
+          "datasource": { "type": "prometheus", "uid": "saferoll-prometheus" },
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{namespace=\"saferoll\"}[30s])))",
+          "legendFormat": "p99"
+        }
+      ]
+    }
+  ]
+}

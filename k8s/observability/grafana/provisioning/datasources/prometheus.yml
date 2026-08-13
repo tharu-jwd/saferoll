@@ -1,0 +1,20 @@
+# Provisioned as a file rather than clicked in through the UI, so a fresh
+# `make observability-up` produces an identical Grafana every time. A
+# hand-configured datasource would make the demo depend on setup steps nobody
+# wrote down.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    # The dashboard JSON refers to this uid, so it has to be pinned rather
+    # than left for Grafana to generate.
+    uid: saferoll-prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus.saferoll-monitoring.svc.cluster.local:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      # Matches prometheus.yml's scrape_interval, so Grafana's "auto" step
+      # never asks for finer resolution than the data actually has.
+      timeInterval: 5s

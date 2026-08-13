@@ -1,0 +1,19 @@
+# NodePort 30090 is mapped to the same host port by k8s/kind-config.yaml, so
+# Prometheus is reachable at http://127.0.0.1:30090 while the demo runs -
+# useful for checking a query by hand when a Grafana panel looks wrong.
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus
+  namespace: saferoll-monitoring
+  labels:
+    app: prometheus
+spec:
+  type: NodePort
+  selector:
+    app: prometheus
+  ports:
+    - name: http
+      port: 9090
+      targetPort: http
+      nodePort: 30090

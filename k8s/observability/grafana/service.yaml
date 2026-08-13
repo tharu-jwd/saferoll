@@ -1,0 +1,18 @@
+# NodePort 30030 is mapped to the same host port by k8s/kind-config.yaml, so
+# Grafana is at http://127.0.0.1:30030 for the length of the demo.
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+  namespace: saferoll-monitoring
+  labels:
+    app: grafana
+spec:
+  type: NodePort
+  selector:
+    app: grafana
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http
+      nodePort: 30030

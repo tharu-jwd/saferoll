@@ -1,0 +1,15 @@
+apiVersion: 1
+
+providers:
+  - name: saferoll
+    orgId: 1
+    folder: SafeRoll
+    type: file
+    # The dashboard is owned by the repo, not by Grafana's database. Edits made
+    # in the UI are discarded on restart, which is the behaviour we want: the
+    # version in git is the version you get.
+    disableDeletion: true
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
+      foldersFromFilesStructure: false

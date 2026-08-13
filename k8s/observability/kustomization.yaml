@@ -1,0 +1,46 @@
+# Applied on its own (`make observability-up`), never as part of a deploy.
+# The stack has to outlive the thing it watches: if Prometheus and Grafana went
+# up and down with demo-service, they would be missing for exactly the minute
+# you most want to look at them.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - prometheus/rbac.yaml
+  - prometheus/deployment.yaml
+  - prometheus/service.yaml
+  - grafana/deployment.yaml
+  - grafana/service.yaml
+
+# Config lives in real .yml/.json files rather than pasted inside YAML block
+# scalars, so editors, linters and `jq` all still work on it. The generated
+# name hash is deliberate: editing prometheus.yml or the dashboard changes the
+# ConfigMap name, which rolls the pod that mounts it. Without it, a config
+# change would sit in the cluster doing nothing until someone restarted the
+# pod by hand.
+configMapGenerator:
+  - name: prometheus-config
+    namespace: saferoll-monitoring
+    files:
+      - prometheus.yml=prometheus/prometheus.yml
+
+  - name: grafana-datasources
+    namespace: saferoll-monitoring
+    files:
+      - prometheus.yml=grafana/provisioning/datasources/prometheus.yml
+
+  - name: grafana-dashboard-provider
+    namespace: saferoll-monitoring
+    files:
+      - provider.yml=grafana/provisioning/dashboards/provider.yml
+
+  - name: grafana-dashboards
+    namespace: saferoll-monitoring
+    files:
+      - saferoll.json=grafana/dashboards/saferoll.json
+
+labels:
+  - includeSelectors: false
+    pairs:
+      app.kubernetes.io/part-of: saferoll

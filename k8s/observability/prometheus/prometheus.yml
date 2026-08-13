@@ -1,0 +1,55 @@
+global:
+  # 5s is far more often than a real cluster would scrape a service like this,
+  # and that is deliberate. A SafeRoll demo is over in about ninety seconds; at
+  # a normal 15-30s interval a rollout and its rollback would be three or four
+  # points on a graph, which is not enough to show anyone what happened. The
+  # cost is a busier TSDB for a demo that gets deleted afterwards.
+  scrape_interval: 5s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: demo-service
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: [saferoll]
+
+    relabel_configs:
+      # Opt in by annotation, so adding a pod to the namespace doesn't
+      # silently add a scrape target. The annotations live on the Deployment's
+      # pod template in k8s/base/deployment.yaml.
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        action: keep
+        regex: "true"
+
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        action: replace
+        target_label: __metrics_path__
+        regex: (.+)
+
+      # Swap the discovered port for the annotated one. Pods are discovered
+      # per container port, so without this a pod exposing more than one port
+      # would get scraped on the wrong one.
+      - source_labels:
+          [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+        action: replace
+        target_label: __address__
+        regex: ([^:]+)(?::\d+)?;(\d+)
+        replacement: $1:$2
+
+      # Keep the pod name as a label. This is what makes the version panel
+      # work during a rollout: each pod reports its own app_info, so old and
+      # new versions show up side by side instead of as one aggregate number.
+      - source_labels: [__meta_kubernetes_pod_name]
+        action: replace
+        target_label: pod
+
+      - source_labels: [__meta_kubernetes_namespace]
+        action: replace
+        target_label: namespace
+
+    # Note there is no filter on pod readiness. Scraping pods that are *not*
+    # ready is the entire point during the broken-readiness demo: such a pod
+    # is still running and still serving /metrics, and is exactly what you
+    # want on a graph. A target filtered on readiness would go quiet at
+    # precisely the moment it got interesting.
