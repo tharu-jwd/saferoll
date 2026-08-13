@@ -32,6 +32,22 @@ ENV APP_VERSION=${APP_VERSION} \
 RUN groupadd --gid 10001 app \
     && useradd --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
 
+# python:3.11-slim ships pip, setuptools and wheel preinstalled via ensurepip,
+# on the system interpreter rather than in /app/.venv. This app never runs
+# pip or setuptools: uv builds the venv in the builder stage and uvicorn is
+# the only thing on PATH at runtime. Left in place, those three packages
+# still get scanned and periodically carry a fixed-but-unpatched CVE for a
+# tool nothing here calls, which is exactly the kind of finding that trains
+# people to ignore the scanner. Removed instead of upgraded, since the goal
+# is no pip in the runtime image, not a newer pip in the runtime image.
+RUN python -m pip uninstall -y pip setuptools wheel \
+    && rm -rf /usr/local/lib/python3.11/site-packages/pip* \
+              /usr/local/lib/python3.11/site-packages/setuptools* \
+              /usr/local/lib/python3.11/site-packages/wheel* \
+              /usr/local/lib/python3.11/site-packages/pkg_resources* \
+              /usr/local/lib/python3.11/site-packages/_distutils_hack \
+              /usr/local/bin/pip*
+
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
 COPY src ./src
