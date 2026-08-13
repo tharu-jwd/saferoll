@@ -1,6 +1,6 @@
 {
   "uid": "saferoll-demo-service",
-  "title": "SafeRoll — demo-service",
+  "title": "SafeRoll: demo-service",
   "description": "Request rate, error rate, latency and which versions are actually running. Built to be read during a deploy: the version panel is what shows a rollout replacing pods and a rollback putting the old ones back.",
   "tags": ["saferoll"],
   "timezone": "utc",
