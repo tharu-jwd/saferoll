@@ -193,7 +193,7 @@ jobs:
       # more or less permanently for reasons nobody here can act on. HIGH
       # and CRITICAL findings that *do* have a fix available still fail
       # the build.
-      - uses: aquasecurity/trivy-action@0.28.0
+      - uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ needs.build.outputs.image }}
           format: table
