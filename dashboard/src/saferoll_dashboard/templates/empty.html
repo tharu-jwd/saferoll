@@ -1,0 +1,18 @@
+{% extends "base.html" %} {% block title %}SafeRoll &mdash; no history{% endblock %} {% block
+content %}
+<section class="panel">
+  <h1>No deployment history yet</h1>
+  <p class="muted">{{ reason }}</p>
+  <p>
+    The history file is local state and is not committed, so a fresh clone starts without one.
+    <code>scripts/record_event.py</code> creates it on the first deploy:
+  </p>
+  <pre>make kind-up
+make kind-load
+make demo-a</pre>
+  <p class="muted">
+    Expected at <code>{{ db_path }}</code>. Point both the writer and this dashboard somewhere else
+    by exporting <code>DASHBOARD_DB_PATH</code>.
+  </p>
+</section>
+{% endblock %}

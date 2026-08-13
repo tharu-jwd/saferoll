@@ -1,0 +1,85 @@
+{% extends "base.html" %} {% block title %}SafeRoll &mdash; deployments{% endblock %} {% block
+content %}
+
+<section class="cards">
+  <div class="card">
+    <h2>Deployed version</h2>
+    {% if current %}
+    <p class="big">{{ current.version }}</p>
+    <p class="muted">
+      {{ current.commit_sha[:12] }} &middot; {{ current.mode }} &middot;
+      <span class="pill pill-{{ status_tone(current.status) }}">{{ status_label(current.status) }}</span>
+    </p>
+    {% else %}
+    <p class="big muted">none</p>
+    <p class="muted">no deployment has finished healthy yet</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Service health</h2>
+    <p class="big">
+      <span class="pill pill-{{ health.tone }}">{{ health.label }}</span>
+    </p>
+    <p class="muted">{{ health.detail }}</p>
+    {% if health.configured and health.reachable and health.version %}
+    <p class="muted">reports version {{ health.version }} &middot; mode {{ health.mode }}</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h2>Deployed at</h2>
+    {% if current %}
+    <p class="big small">{{ current.completed_at | timestamp }}</p>
+    <p class="muted">started {{ current.started_at | timestamp }}</p>
+    {% else %}
+    <p class="big muted">&ndash;</p>
+    {% endif %}
+  </div>
+</section>
+
+{% if current and health.configured and health.reachable and health.version and health.version !=
+current.version %}
+<p class="banner banner-warn">
+  The history file says <strong>{{ current.version }}</strong> is deployed, but the service reports
+  <strong>{{ health.version }}</strong>. Something changed the cluster outside of
+  <code>scripts/deploy.sh</code>.
+</p>
+{% endif %}
+
+<section class="panel">
+  <h1>Recent deployments</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>status</th>
+        <th>version</th>
+        <th>commit</th>
+        <th>mode</th>
+        <th>started</th>
+        <th>completed</th>
+        <th>took</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in deployments %}
+      <tr>
+        <td><a href="/deployments/{{ d.id }}">{{ d.id }}</a></td>
+        <td><span class="pill pill-{{ status_tone(d.status) }}">{{ status_label(d.status) }}</span></td>
+        <td>{{ d.version }}</td>
+        <td class="mono">{{ d.short_sha }}</td>
+        <td>{{ d.mode }}</td>
+        <td>{{ d.started_at | timestamp }}</td>
+        <td>{{ d.completed_at | timestamp }}</td>
+        <td>{{ duration(d.started_at, d.completed_at) }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" class="muted">no deployments recorded yet</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

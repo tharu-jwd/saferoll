@@ -1,0 +1,42 @@
+{% extends "base.html" %} {% block title %}SafeRoll &mdash; deployment #{{ deployment.id }}{% endblock
+%} {% block content %}
+
+<p class="crumb"><a href="/">&larr; all deployments</a></p>
+
+<section class="panel">
+  <h1>
+    Deployment #{{ deployment.id }}
+    <span class="pill pill-{{ status_tone(deployment.status) }}">{{ status_label(deployment.status) }}</span>
+  </h1>
+
+  <dl class="facts">
+    <dt>version</dt>
+    <dd>{{ deployment.version }}</dd>
+    <dt>commit</dt>
+    <dd class="mono">{{ deployment.commit_sha }}</dd>
+    <dt>mode</dt>
+    <dd>{{ deployment.mode }}</dd>
+    <dt>started</dt>
+    <dd>{{ deployment.started_at | timestamp }}</dd>
+    <dt>completed</dt>
+    <dd>{{ deployment.completed_at | timestamp }}</dd>
+    <dt>took</dt>
+    <dd>{{ duration(deployment.started_at, deployment.completed_at) }}</dd>
+  </dl>
+</section>
+
+<section class="panel">
+  <h1>Timeline</h1>
+  <ol class="timeline">
+    {% for step in steps %}
+    <li class="step step-{{ step.tone }}">
+      <span class="step-time">{{ step.at | timestamp }}</span>
+      <span class="step-label">{{ step.label }}</span>
+      {% if step.detail %}<span class="step-detail">{{ step.detail }}</span>{% endif %}
+    </li>
+    {% else %}
+    <li class="muted">no events recorded for this deployment</li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
