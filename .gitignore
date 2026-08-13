@@ -25,6 +25,11 @@ kubeconfig*.yaml
 .idea/
 .vscode/
 
+# The original project brief. Kept locally as the reference the repository was
+# built against, deliberately not published: it reads as a specification handed
+# to somebody, which is not what this repository is presenting itself as.
+Saferoll.md
+
 # Screenshots the README embeds are committed - they have to be, or the images
 # are broken for anyone browsing the repo on GitHub. Throwaway captures from a
 # demo run go in scratch/ instead of being ignored by extension, so adding a

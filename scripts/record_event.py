@@ -2,9 +2,9 @@
 """Append deployment lifecycle events to the dashboard's SQLite store.
 
 scripts/deploy.sh calls this at each stage of a deploy - start, rollout
-complete, smoke result, rollback - so the dashboard can render the
-timeline described in Saferoll.md rather than just the cluster's current
-state. Kept as a small stdlib-only CLI, same reasoning as smoke_test.py.
+complete, smoke result, rollback - so the dashboard can render a timeline
+of what a deploy did rather than just the cluster's current state. Kept as
+a small stdlib-only CLI, same reasoning as smoke_test.py.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def cmd_start(args: argparse.Namespace) -> int:
         )
         deployment_id = cursor.lastrowid
         # CI passes --build-url so the dashboard timeline can start at "build
-        # passed", as Saferoll.md describes it. Inserted before
+        # passed" rather than at the deploy. Inserted before
         # deployment_started because the build genuinely did happen first and
         # the dashboard renders events in insertion order. A local deploy has
         # no build stage in front of it and passes an empty string, so its

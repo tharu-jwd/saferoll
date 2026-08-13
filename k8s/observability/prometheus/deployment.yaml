@@ -10,7 +10,7 @@ spec:
   # losing it when the pod restarts costs nothing that isn't reproducible by
   # running the demo again. A real deployment would want a PVC and a
   # retention policy; adding either here would be infrastructure for its own
-  # sake, which Saferoll.md rules out.
+  # sake.
   replicas: 1
   strategy:
     type: Recreate

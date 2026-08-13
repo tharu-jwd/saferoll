@@ -22,7 +22,8 @@ completed rollout, two versions serving at once, and a pod that starts but never
 becomes ready.
 
 Canary would need traffic splitting by percentage, which in practice means an
-ingress controller or a mesh. Saferoll.md rules both out.
+ingress controller or a service mesh. Both are more moving parts than this
+project is willing to carry.
 
 ## Decision
 
