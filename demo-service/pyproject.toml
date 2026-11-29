@@ -13,7 +13,7 @@ dependencies = [
 [dependency-groups]
 dev = [
   "pytest>=8.3,<9",
-  "pytest-asyncio>=0.24,<0.25",
+  "pytest-asyncio>=1.4.0,<1.5",
   "httpx>=0.28.1,<0.29",
   "ruff>=0.7,<0.8",
   "mypy>=1.13,<2",
